@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets -- never commit. See README for how to obtain your own.
+credentials.json
+
+# Local runtime state / logs -- machine-specific, not useful in version control.
+submitted.json
+*.log
