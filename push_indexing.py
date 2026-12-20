@@ -11,6 +11,7 @@ tracking already-submitted URLs in submitted.json, so running this daily
 without re-submitting the same URLs or blowing the quota.
 """
 import datetime
+import logging
 import json
 import re
 import sys
@@ -20,6 +21,10 @@ from pathlib import Path
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+
+import telemetry
+
+_log = logging.getLogger("gsc-monitor.push-indexing")
 
 SCOPES = ["https://www.googleapis.com/auth/indexing"]
 STATE_FILE = Path(__file__).parent / "submitted.json"
@@ -51,6 +56,8 @@ PRIORITY_PATHS = [
 def log(msg: str) -> None:
     ts = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     print(f"[{ts}] {msg}")
+    # Also to the telemetry hub (see telemetry.py); "!!" lines are the ones needing attention.
+    _log.log(logging.WARNING if msg.lstrip().startswith("!!") else logging.INFO, msg)
 
 
 def load_state() -> dict:
@@ -149,4 +156,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    with telemetry.run("gsc-monitor.push-indexing"):
+        exit_code = main()
+    raise SystemExit(exit_code)

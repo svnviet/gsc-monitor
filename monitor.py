@@ -8,11 +8,16 @@ Two things it checks:
      high-value pages rather than all 1500+ marketing URLs).
 """
 import datetime
+import logging
 import sys
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
+
+import telemetry
+
+_log = logging.getLogger("gsc-monitor.monitor")
 
 SCOPES = ["https://www.googleapis.com/auth/webmasters"]
 SITE_URL = "sc-domain:lnkfl.sbs"
@@ -33,6 +38,8 @@ KEY_PAGES = [
 def log(msg: str) -> None:
     ts = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     print(f"[{ts}] {msg}")
+    # Also to the telemetry hub (see telemetry.py); "!!" lines are the ones needing attention.
+    _log.log(logging.WARNING if msg.lstrip().startswith("!!") else logging.INFO, msg)
 
 
 def get_service():
@@ -149,4 +156,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    with telemetry.run("gsc-monitor.monitor"):
+        exit_code = main()
+    raise SystemExit(exit_code)

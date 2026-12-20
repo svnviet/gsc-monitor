@@ -8,3 +8,6 @@ credentials.json
 # Local runtime state / logs -- machine-specific, not useful in version control.
 submitted.json
 *.log
+
+# Telemetry hub token (OTEL_*)
+.env
